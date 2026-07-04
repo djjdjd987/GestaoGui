@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistema Comercial - Gestão de Vendas e Logística</title>
+<!-- Chart.js para visualização de gráficos -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  /* =========================================================
+     VARIÁVEIS CSS - Paleta profissional azul/cinza
+     ========================================================= */
+  :root {
+    --azul-escuro: #1e3a5f;
+    --azul-medio: #2c5282;
+    --azul-claro: #4299e1;
+    --azul-suave: #ebf4ff;
+    --cinza-escuro: #2d3748;
+    --cinza-medio: #718096;
+    --cinza-claro: #e2e8f0;
+    --cinza-fundo: #f7fafc;
+    --branco: #ffffff;
+    --verde: #38a169;
+    --amarelo: #d69e2e;
+    --vermelho: #e53e3e;
+    --sombra: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06);
+    --sombra-forte: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -2px rgba(0,0,0,0.05);
+    --transicao: all 0.3s ease;
+  }
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+
+  body {
+    background: var(--cinza-fundo);
+    color: var(--cinza-escuro);
+    min-height: 100vh;
+    display: flex;
+  }
+
+  /* =========================================================
+     SIDEBAR - Navegação lateral
+     ========================================================= */
+  .sidebar {
+    width: 260px;
+    background: linear-gradient(180deg, var(--azul-escuro) 0%, var(--azul-medio) 100%);
+    color: var(--branco);
+    padding: 24px 0;
+    position: fixed;
+    height: 100vh;
+    overflow-y: auto;
+    box-shadow: var(--sombra-forte);
+    z-index: 100;
+    transition: var(--transicao);
+  }
+
+  .sidebar-header {
+    padding: 0 24px 24px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    margin-bottom: 16px;
+  }
+
+  .sidebar-header h1 {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+
+  .sidebar-header p {
+    font-size: 12px;
+    opacity: 0.7;
+    margin-top: 4px;
+  }
+
+  .nav-menu {
+    list-style: none;
+  }
+
+  .nav-item {
+    padding: 14px 24px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 14px;
+    font-weight: 500;
+    transition: var(--transicao);
+    border-left: 3px solid transparent;
+  }
+
+  .nav-item:hover {
+    background: rgba(255,255,255,0.08);
+    border-left-color: var(--azul-claro);
+  }
+
+  .nav-item.active {
+    background: rgba(66, 153, 225, 0.15);
+    border-left-color: var(--azul-claro);
+  }
+
+  .nav-icon {
+    font-size: 18px;
+  }
+
+  /* =========================================================
+     CONTEÚDO PRINCIPAL
+     ========================================================= */
+  .main-content {
+    margin-left: 260px;
+    flex: 1;
+    padding: 32px;
+    width: calc(100% - 260px);
+  }
+
+  .page-header {
+    margin-bottom: 28px;
+  }
+
+  .page-header h2 {
+    font-size: 28px;
+    color: var(--azul-escuro);
+    font-weight: 700;
+  }
+
+  .page-header p {
+    color: var(--cinza-medio);
+    margin-top: 4px;
+    font-size: 14px;
+  }
+
+  .section {
+    display: none;
+  }
+
+  .section.active {
+    display: block;
+    animation: fadeIn 0.4s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* =========================================================
+     CARDS DE RESUMO (KPIs)
+     ========================================================= */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 20px;
+    margin-bottom: 28px;
+  }
+
+  .card {
+    background: var(--branco);
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: var(--sombra);
+    border-left: 4px solid var(--azul-claro);
+    transition: var(--transicao);
+  }
+
+  .card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--sombra-forte);
+  }
+
+  .card.verde { border-left-color: var(--verde); }
+  .card.amarelo { border-left-color: var(--amarelo); }
+  .card.vermelho { border-left-color: var(--vermelho); }
+
+  .card-label {
+    font-size: 12px;
+    text-transform: uppercase;
+    color: var(--cinza-medio);
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+
+  .card-value {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--azul-escuro);
+    margin-top: 8px;
+  }
+
+  .card-sub {
+    font-size: 12px;
+    color: var(--cinza-medio);
+    margin-top: 6px;
+  }
+
+  /* =========================================================
+     GRÁFICOS
+     ========================================================= */
+  .charts-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 20px;
+    margin-bottom: 28px;
+  }
+
+  .chart-box {
+    background: var(--branco);
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: var(--sombra);
+  }
+
+  .chart-box h3 {
+    font-size: 16px;
+    color: var(--azul-escuro);
+    margin-bottom: 16px;
+    font-weight: 600;
+  }
+
+  .chart-container {
+    position: relative;
+    height: 320px;
+  }
+
+  /* =========================================================
+     FORMULÁRIO
+     ========================================================= */
+  .form-container {
+    background: var(--branco);
+    border-radius: 12px;
+    padding: 32px;
+    box-shadow: var(--sombra);
+    max-width: 900px;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .form-group.full-width {
+    grid-column: 1 / -1;
+  }
+
+  .form-group label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--cinza-escuro);
+    margin-bottom: 6px;
+  }
+
+  .form-group input,
+  .form-group select {
+    padding: 10px 14px;
+    border: 1.5px solid var(--cinza-claro);
+    border-radius: 8px;
+    font-size: 14px;
+    transition: var(--transicao);
+    background: var(--branco);
+  }
+
+  .form-group input:focus,
+  .form-group select:focus {
+    outline: none;
+    border-color: var(--azul-claro);
+    box-shadow: 0 0 0 3px rgba(66, 153, 225, 0.15);
+  }
+
+  .bonus-preview {
+    background: var(--azul-suave);
+    border-radius: 8px;
+    padding: 16px;
+    margin-top: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .bonus-preview strong {
+    color: var(--azul-escuro);
+    font-size: 14px;
+  }
+
+  .bonus-preview span {
+    color: var(--verde);
+    font-size: 20px;
+    font-weight: 700;
+  }
+
+  .btn {
+    padding: 12px 24px;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transicao);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn-primary {
+    background: var(--azul-medio);
+    color: var(--branco);
+  }
+
+  .btn-primary:hover {
+    background: var(--azul-escuro);
+    transform: translateY(-2px);
+    box-shadow: var(--sombra);
+  }
+
+  .btn-danger {
+    background: var(--vermelho);
+    color: var(--branco);
+    padding: 6px 12px;
+    font-size: 12px;
+  }
+
+  .btn-danger:hover {
+    background: #c53030;
+  }
+
+  .form-actions {
+    margin-top: 24px;
+    display: flex;
+    gap: 12px;
+  }
+
+  /* =========================================================
+     TABELA
+     ========================================================= */
+  .table-container {
+    background: var(--branco);
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: var(--sombra);
+    overflow-x: auto;
+  }
+
+  .table-container h3 {
+    font-size: 16px;
+    color: var(--azul-escuro);
+    margin-bottom: 16px;
+    font-weight: 600;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  th {
+    text-align: left;
+    padding: 12px;
+    background: var(--cinza-fundo);
+    font-size: 12px;
+    text-transform: uppercase;
+    color: var(--cinza-medio);
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    border-bottom: 2px solid var(--cinza-claro);
+  }
+
+  td {
+    padding: 14px 12px;
+    border-bottom: 1px solid var(--cinza-claro);
+    font-size: 14px;
+  }
+
+  tr:hover td {
+    background: var(--azul-suave);
+  }
+
+  .badge {
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    display: inline-block;
+  }
+
+  .badge-no-prazo {
+    background: #c6f6d5;
+    color: #22543d;
+  }
+
+  .badge-antecipado {
+    background: #feebc8;
+    color: #7b341e;
+  }
+
+  /* =========================================================
+     TOAST DE FEEDBACK
+     ========================================================= */
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    background: var(--verde);
+    color: var(--branco);
+    padding: 14px 24px;
+    border-radius: 8px;
+    box-shadow: var(--sombra-forte);
+    font-size: 14px;
+    font-weight: 500;
+    transform: translateX(400px);
+    transition: transform 0.4s ease;
+    z-index: 1000;
+  }
+
+  .toast.show {
+    transform: translateX(0);
+  }
+
+  .toast.error {
+    background: var(--vermelho);
+  }
+
+  /* =========================================================
+     RESPONSIVIDADE
+     ========================================================= */
+  @media (max-width: 900px) {
+    .sidebar {
+      transform: translateX(-100%);
+    }
+    .sidebar.open {
+      transform: translateX(0);
+    }
+    .main-content {
+      margin-left: 0;
+      width: 100%;
+      padding: 20px;
+    }
+    .charts-grid {
+      grid-template-columns: 1fr;
+    }
+    .form-grid {
+      grid-template-columns: 1fr;
+    }
+    .menu-toggle {
+      display: block !important;
+    }
+  }
+
+  .menu-toggle {
+    display: none;
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    z-index: 200;
+    background: var(--azul-medio);
+    color: var(--branco);
+    border: none;
+    padding: 10px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 18px;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 40px;
+    color: var(--cinza-medio);
+  }
+</style>
+</head>
+<body>
+
+<button class="menu-toggle" onclick="document.querySelector('.sidebar').classList.toggle('open')">☰</button>
+
+<!-- =========================================================
+     SIDEBAR DE NAVEGAÇÃO
+     ========================================================= -->
+<aside class="sidebar">
+  <div class="sidebar-header">
+    <h1>📊 SalesPro</h1>
+    <p>Gestão Comercial & Logística</p>
+  </div>
+  <ul class="nav-menu">
+    <li class="nav-item active" data-section="dashboard">
+      <span class="nav-icon">📈</span> Dashboard
+    </li>
+    <li class="nav-item" data-section="nova-venda">
+      <span class="nav-icon">💰</span> Nova Venda
+    </li>
+    <li class="nav-item" data-section="vendas">
+      <span class="nav-icon">📋</span> Histórico de Vendas
+    </li>
+    <li class="nav-item" data-section="cadastros">
+      <span class="nav-icon">⚙️</span> Cadastros
+    </li>
+  </ul>
+</aside>
+
+<!-- =========================================================
+     CONTEÚDO PRINCIPAL
+     ========================================================= -->
+<main class="main-content">
+
+  <!-- DASHBOARD -->
+  <section id="dashboard" class="section active">
+    <div class="page-header">
+      <h2>Dashboard Executivo</h2>
+      <p>Visão geral das operações comerciais e logísticas</p>
+    </div>
+
+    <div class="cards-grid">
+      <div class="card">
+        <div class="card-label">Valor Total de Vendas</div>
+        <div class="card-value" id="totalVendas">R$ 0,00</div>
+        <div class="card-sub">Meta inicial: R$ 2.756,48</div>
+      </div>
+      <div class="card verde">
+        <div class="card-label">Bônus Total Gerado</div>
+        <div class="card-value" id="totalBonus">R$ 0,00</div>
+        <div class="card-sub">Meta: R$ 826,94 (30% das vendas)</div>
+      </div>
+      <div class="card amarelo">
+        <div class="card-label">Total de Vendas</div>
+        <div class="card-value" id="qtdVendas">0</div>
+        <div class="card-sub">Lançamentos registrados</div>
+      </div>
+      <div class="card vermelho">
+        <div class="card-label">Entregas Antecipadas</div>
+        <div class="card-value" id="pctAntecipado">0%</div>
+        <div class="card-sub">do total de entregas</div>
+      </div>
+    </div>
+
+    <div class="charts-grid">
+      <div class="chart-box">
+        <h3>🏆 Ranking de Bônus por Vendedor</h3>
+        <div class="chart-container">
+          <canvas id="chartVendedores"></canvas>
+        </div>
+      </div>
+      <div class="chart-box">
+        <h3>📦 Status de Entrega</h3>
+        <div class="chart-container">
+          <canvas id="chartStatus"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="charts-grid">
+      <div class="chart-box">
+        <h3>🗺️ Distribuição por Região</h3>
+        <div class="chart-container">
+          <canvas id="chartRegioes"></canvas>
+        </div>
+      </div>
+      <div class="chart-box">
+        <h3>🏙️ Top 5 Cidades</h3>
+        <div class="chart-container">
+          <canvas id="chartCidades"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-container">
+      <h3>🕐 Últimos Lançamentos</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Data</th>
+            <th>Vendedor</th>
+            <th>Produto</th>
+            <th>Cidade</th>
+            <th>Valor</th>
+            <th>Bônus</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="tabelaUltimos"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- NOVA VENDA -->
+  <section id="nova-venda" class="section">
+    <div class="page-header">
+      <h2>Registrar Nova Venda</h2>
+      <p>Preencha os dados para lançar uma nova operação comercial</p>
+    </div>
+
+    <div class="form-container">
+      <form id="formVenda">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="vendedor">Vendedor *</label>
+            <select id="vendedor" required></select>
+          </div>
+          <div class="form-group">
+            <label for="produto">Produto *</label>
+            <select id="produto" required></select>
+          </div>
+          <div class="form-group">
+            <label for="valor">Valor da Venda (R$) *</label>
+            <input type="number" id="valor" step="0.01" min="0.01" required>
+          </div>
+          <div class="form-group">
+            <label for="regiao">Região *</label>
+            <select id="regiao" required></select>
+          </div>
+          <div class="form-group">
+            <label for="cidade">Cidade *</label>
+            <select id="cidade" required></select>
+          </div>
+          <div class="form-group">
+            <label for="statusEntrega">Status de Entrega *</label>
+            <select id="statusEntrega" required>
+              <option value="No prazo">No prazo</option>
+              <option value="Antecipado">Antecipado</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="bonus-preview">
+          <strong>💰 Bônus estimado (30%):</strong>
+          <span id="bonusPreview">R$ 0,00</span>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">💾 Salvar Venda</button>
+          <button type="reset" class="btn" style="background: var(--cinza-claro); color: var(--cinza-escuro);">🔄 Limpar</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- HISTÓRICO -->
+  <section id="vendas" class="section">
+    <div class="page-header">
+      <h2>Histórico de Vendas</h2>
+      <p>Gerencie todos os lançamentos realizados</p>
+    </div>
+
+    <div class="table-container">
+      <h3>📋 Todas as Vendas</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Data</th>
+            <th>Vendedor</th>
+            <th>Produto</th>
+            <th>Região</th>
+            <th>Cidade</th>
+            <th>Valor</th>
+            <th>Bônus</th>
+            <th>Status</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody id="tabelaTodas"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- CADASTROS -->
+  <section id="cadastros" class="section">
+    <div class="page-header">
+      <h2>Cadastros Base</h2>
+      <p>Visualize os cadastros pré-carregados do sistema</p>
+    </div>
+
+    <div class="charts-grid">
+      <div class="chart-box">
+        <h3>👥 Vendedores Cadastrados</h3>
+        <ul id="listaVendedores" style="list-style:none; padding: 0;"></ul>
+      </div>
+      <div class="chart-box">
+        <h3>📦 Produtos Disponíveis</h3>
+        <ul id="listaProdutos" style="list-style:none; padding: 0;"></ul>
+      </div>
+    </div>
+
+    <div class="chart-box" style="margin-top: 20px;">
+      <h3>🗺️ Regiões e Cidades</h3>
+      <div id="listaRegioes" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-top: 12px;"></div>
+    </div>
+
+    <div class="form-actions" style="margin-top: 24px;">
+      <button class="btn btn-primary" onclick="resetarDados()">🔄 Restaurar Dados Iniciais</button>
+    </div>
+  </section>
+
+</main>
+
+<!-- TOAST DE FEEDBACK -->
+<div id="toast" class="toast"></div>
+
+<script>
+/* =========================================================
+   CONFIGURAÇÃO INICIAL - Dados base do sistema
+   ========================================================= */
+
+// Vendedores pré-carregados conforme documento
+const VENDEDORES_PADRAO = [
+  'Carlos Souza', 'Fernanda Alves', 'Patrícia Rocha', 'Rafael Mendes',
+  'Camila Pereira', 'Ana Lima', 'Lucas Santos', 'Marcos Oliveira',
+  'Juliana Costa', 'João Silva'
+];
+
+// Produtos disponíveis
+const PRODUTOS_PADRAO = [
+  'Café 500g', 'Detergente 500ml', 'Leite 1L', 'Chocolate 90g',
+  'Feijão 1kg', 'Óleo de Soja 900ml', 'Refrigerante 2L'
+];
+
+// Regiões e suas cidades
+const REGIOES_CIDADES = {
+  'Norte': ['Belém', 'Manaus'],
+  'Sul': ['Curitiba', 'Porto Alegre'],
+  'Centro-Oeste': ['Brasília', 'Goiânia'],
+  'Sudeste': ['São Paulo', 'Rio de Janeiro'],
+  'Nordeste': ['Salvador', 'Recife']
+};
+
+// Taxa de bônus calculada: R$ 826,94 / R$ 2.756,48 = 30%
+const TAXA_BONUS = 0.30;
+
+/* =========================================================
+   PERSISTÊNCIA NO LOCALSTORAGE
+   - Salva e carrega vendas do navegador
+   - Chave única: 'salespro_vendas'
+   ========================================================= */
+
+const STORAGE_KEY = 'salespro_vendas';
+
+// Carrega vendas do LocalStorage ou retorna array vazio
+function carregarVendas() {
+  const dados = localStorage.getItem(STORAGE_KEY);
+  return dados ? JSON.parse(dados) : [];
+}
+
+// Salva vendas no LocalStorage
+function salvarVendas(vendas) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(vendas));
+}
+
+// Adiciona uma nova venda
+function adicionarVenda(venda) {
+  const vendas = carregarVendas();
+  vendas.unshift(venda); // Adiciona no início (mais recente primeiro)
+  salvarVendas(vendas);
+}
+
+// Remove uma venda pelo ID
+function removerVenda(id) {
+  let vendas = carregarVendas();
+  vendas = vendas.filter(v => v.id !== id);
+  salvarVendas(vendas);
+}
+
+/* =========================================================
+   UTILITÁRIOS
+   ========================================================= */
+
+// Formata valor em Real brasileiro
+function formatarReal(valor) {
+  return valor.toLocaleString('pt-BR', {
+    style: 'currency',
+    currency: 'BRL'
+  });
+}
+
+// Gera ID único
+function gerarId() {
+  return Date.now().toString(36) + Math.random().toString(36).substr(2);
+}
+
+// Exibe toast de feedback
+function mostrarToast(mensagem, tipo = 'sucesso') {
+  const toast = document.getElementById('toast');
+  toast.textContent = mensagem;
+  toast.className = 'toast show' + (tipo === 'erro' ? ' error' : '');
+  setTimeout(() => toast.classList.remove('show'), 3000);
+}
+
+/* =========================================================
+   INICIALIZAÇÃO DOS FORMULÁRIOS
+   ========================================================= */
+
+function popularSelects() {
+  // Vendedores
+  const selVendedor = document.getElementById('vendedor');
+  selVendedor.innerHTML = '<option value="">Selecione...</option>' +
+    VENDEDORES_PADRAO.map(v => `<option value="${v}">${v}</option>`).join('');
+
+  // Produtos
+  const selProduto = document.getElementById('produto');
+  selProduto.innerHTML = '<option value="">Selecione...</option>' +
+    PRODUTOS_PADRAO.map(p => `<option value="${p}">${p}</option>`).join('');
+
+  // Regiões
+  const selRegiao = document.getElementById('regiao');
+  selRegiao.innerHTML = '<option value="">Selecione...</option>' +
+    Object.keys(REGIOES_CIDADES).map(r => `<option value="${r}">${r}</option>`).join('');
+
+  // Ao mudar região, atualiza cidades
+  selRegiao.addEventListener('change', atualizarCidades);
+}
+
+function atualizarCidades() {
+  const regiao = document.getElementById('regiao').value;
+  const selCidade = document.getElementById('cidade');
+  if (!regiao) {
+    selCidade.innerHTML = '<option value="">Selecione uma região primeiro</option>';
+    return;
+  }
+  const cidades = REGIOES_CIDADES[regiao] || [];
+  selCidade.innerHTML = '<option value="">Selecione...</option>' +
+    cidades.map(c => `<option value="${c}">${c}</option>`).join('');
+}
+
+// Atualiza preview do bônus conforme valor digitado
+document.addEventListener('DOMContentLoaded', () => {
+  const inputValor = document.getElementById('valor');
+  if (inputValor) {
+    inputValor.addEventListener('input', () => {
+      const valor = parseFloat(inputValor.value) || 0;
+      const bonus = valor * TAXA_BONUS;
+      document.getElementById('bonusPreview').textContent = formatarReal(bonus);
+    });
+  }
+});
+
+/* =========================================================
+   SUBMISSÃO DO FORMULÁRIO
+   ========================================================= */
+
+document.addEventListener('DOMContentLoaded', () => {
+  const form = document.getElementById('formVenda');
+  if (form) {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      const valor = parseFloat(document.getElementById('valor').value);
+      const venda = {
+        id: gerarId(),
+        data: new Date().toISOString(),
+        vendedor: document.getElementById('vendedor').value,
+        produto: document.getElementById('produto').value,
+        valor: valor,
+        bonus: valor * TAXA_BONUS,
+        regiao: document.getElementById('regiao').value,
+        cidade: document.getElementById('cidade').value,
+        statusEntrega: document.getElementById('statusEntrega').value
+      };
+
+      adicionarVenda(venda);
+      mostrarToast('✅ Venda registrada com sucesso!');
+      form.reset();
+      document.getElementById('bonusPreview').textContent = formatarReal(0);
+      atualizarCidades();
+      atualizarDashboard();
+    });
+  }
+});
+
+/* =========================================================
+   NAVEGAÇÃO ENTRE SEÇÕES
+   ========================================================= */
+
+document.querySelectorAll('.nav-item').forEach(item => {
+  item.addEventListener('click', () => {
+    document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    item.classList.add('active');
+    const sectionId = item.dataset.section;
+    document.getElementById(sectionId).classList.add('active');
+
+    // Atualiza dados ao mudar de seção
+    if (sectionId === 'dashboard') atualizarDashboard();
+    if (sectionId === 'vendas') renderizarTabelaHistorico();
+    if (sectionId === 'cadastros') renderizarCadastros();
+
+    // Fecha sidebar em mobile
+    if (window.innerWidth <= 900) {
+      document.querySelector('.sidebar').classList.remove('open');
+    }
+  });
+});
+
+/* =========================================================
+   DASHBOARD - Cálculos e Renderização de Gráficos
+   ========================================================= */
+
+let chartVendedores, chartStatus, chartRegioes, chartCidades;
+
+function atualizarDashboard() {
+  const vendas = carregarVendas();
+
+  // Cálculos de KPIs
+  const totalValor = vendas.reduce((s, v) => s + v.valor, 0);
+  const totalBonus = vendas.reduce((s, v) => s + v.bonus, 0);
+  const qtdVendas = vendas.length;
+  const antecipadas = vendas.filter(v => v.statusEntrega === 'Antecipado').length;
+  const pctAntecipado = qtdVendas > 0 ? ((antecipadas / qtdVendas) * 100).toFixed(1) : 0;
+
+  document.getElementById('totalVendas').textContent = formatarReal(totalValor);
+  document.getElementById('totalBonus').textContent = formatarReal(totalBonus);
+  document.getElementById('qtdVendas').textContent = qtdVendas;
+  document.getElementById('pctAntecipado').textContent = pctAntecipado + '%';
+
+  // Agrupamento por vendedor (bônus)
+  const bonusPorVendedor = {};
+  vendas.forEach(v => {
+    bonusPorVendedor[v.vendedor] = (bonusPorVendedor[v.vendedor] || 0) + v.bonus;
+  });
+  const ranking = Object.entries(bonusPorVendedor)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 10);
+
+  // Agrupamento por status
+  const statusCount = { 'No prazo': 0, 'Antecipado': 0 };
+  vendas.forEach(v => statusCount[v.statusEntrega]++);
+
+  // Agrupamento por região
+  const valorPorRegiao = {};
+  vendas.forEach(v => {
+    valorPorRegiao[v.regiao] = (valorPorRegiao[v.regiao] || 0) + v.valor;
+  });
+
+  // Top 5 cidades
+  const valorPorCidade = {};
+  vendas.forEach(v => {
+    valorPorCidade[v.cidade] = (valorPorCidade[v.cidade] || 0) + v.valor;
+  });
+  const topCidades = Object.entries(valorPorCidade)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 5);
+
+  renderizarGraficos(ranking, statusCount, valorPorRegiao, topCidades);
+  renderizarTabelaUltimos(vendas);
+}
+
+function renderizarGraficos(ranking, statusCount, valorPorRegiao, topCidades) {
+  // Destrói gráficos anteriores para evitar sobreposição
+  if (chartVendedores) chartVendedores.destroy();
+  if (chartStatus) chartStatus.destroy();
+  if (chartRegioes) chartRegioes.destroy();
+  if (chartCidades) chartCidades.destroy();
+
+  // Gráfico 1: Ranking de vendedores por bônus (barras horizontais)
+  const ctx1 = document.getElementById('chartVendedores').getContext('2d');
+  chartVendedores = new Chart(ctx1, {
+    type: 'bar',
+    data: {
+      labels: ranking.map(r => r[0]),
+      datasets: [{
+        label: 'Bônus (R$)',
+        data: ranking.map(r => r[1]),
+        backgroundColor: '#4299e1',
+        borderRadius: 6
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { beginAtZero: true, ticks: { callback: v => 'R$ ' + v.toFixed(0) } }
+      }
+    }
+  });
+
+  // Gráfico 2: Status de entrega (donut)
+  const ctx2 = document.getElementById('chartStatus').getContext('2d');
+  chartStatus = new Chart(ctx2, {
+    type: 'doughnut',
+    data: {
+      labels: ['No prazo', 'Antecipado'],
+      datasets: [{
+        data: [statusCount['No prazo'], statusCount['Antecipado']],
+        backgroundColor: ['#38a169', '#d69e2e'],
+        borderWidth: 0
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'bottom' }
+      }
+    }
+  });
+
+  // Gráfico 3: Distribuição por região (pizza)
+  const ctx3 = document.getElementById('chartRegioes').getContext('2d');
+  chartRegioes = new Chart(ctx3, {
+    type: 'pie',
+    data: {
+      labels: Object.keys(valorPorRegiao),
+      datasets: [{
+        data: Object.values(valorPorRegiao),
+        backgroundColor: ['#1e3a5f', '#2c5282', '#4299e1', '#63b3ed', '#90cdf4'],
+        borderWidth: 2,
+        borderColor: '#fff'
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'bottom' },
+        tooltip: {
+          callbacks: {
+            label: ctx => ctx.label + ': ' + formatarReal(ctx.parsed)
+          }
+        }
+      }
+    }
+  });
+
+  // Gráfico 4: Top cidades (barras verticais)
+  const ctx4 = document.getElementById('chartCidades').getContext('2d');
+  chartCidades = new Chart(ctx4, {
+    type: 'bar',
+    data: {
+      labels: topCidades.map(c => c[0]),
+      datasets: [{
+        label: 'Valor (R$)',
+        data: topCidades.map(c => c[1]),
+        backgroundColor: '#2c5282',
+        borderRadius: 6
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { beginAtZero: true, ticks: { callback: v => 'R$ ' + v.toFixed(0) } }
+      }
+    }
+  });
+}
+
+function renderizarTabelaUltimos(vendas) {
+  const tbody = document.getElementById('tabelaUltimos');
+  if (vendas.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="7" class="empty-state">Nenhuma venda registrada ainda</td></tr>';
+    return;
+  }
+  const ultimas = vendas.slice(0, 5);
+  tbody.innerHTML = ultimas.map(v => `
+    <tr>
+      <td>${new Date(v.data).toLocaleDateString('pt-BR')}</td>
+      <td><strong>${v.vendedor}</strong></td>
+      <td>${v.produto}</td>
+      <td>${v.cidade}</td>
+      <td>${formatarReal(v.valor)}</td>
+      <td style="color: var(--verde); font-weight: 600;">${formatarReal(v.bonus)}</td>
+      <td><span class="badge ${v.statusEntrega === 'No prazo' ? 'badge-no-prazo' : 'badge-antecipado'}">${v.statusEntrega}</span></td>
+    </tr>
+  `).join('');
+}
+
+/* =========================================================
+   HISTÓRICO COMPLETO DE VENDAS
+   ========================================================= */
+
+function renderizarTabelaHistorico() {
+  const vendas = carregarVendas();
+  const tbody = document.getElementById('tabelaTodas');
+  if (vendas.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="9" class="empty-state">Nenhuma venda registrada</td></tr>';
+    return;
+  }
+  tbody.innerHTML = vendas.map(v => `
+    <tr>
+      <td>${new Date(v.data).toLocaleDateString('pt-BR')}</td>
+      <td><strong>${v.vendedor}</strong></td>
+      <td>${v.produto}</td>
+      <td>${v.regiao}</td>
+      <td>${v.cidade}</td>
+      <td>${formatarReal(v.valor)}</td>
+      <td style="color: var(--verde); font-weight: 600;">${formatarReal(v.bonus)}</td>
+      <td><span class="badge ${v.statusEntrega === 'No prazo' ? 'badge-no-prazo' : 'badge-antecipado'}">${v.statusEntrega}</span></td>
+      <td><button class="btn btn-danger" onclick="excluirVenda('${v.id}')">🗑️</button></td>
+    </tr>
+  `).join('');
+}
+
+function excluirVenda(id) {
+  if (confirm('Deseja realmente excluir esta venda?')) {
+    removerVenda(id);
+    mostrarToast('🗑️ Venda excluída');
+    renderizarTabelaHistorico();
+    atualizarDashboard();
+  }
+}
+
+/* =========================================================
+   CADASTROS BASE
+   ========================================================= */
+
+function renderizarCadastros() {
+  document.getElementById('listaVendedores').innerHTML =
+    VENDEDORES_PADRAO.map(v => `<li style="padding: 8px 0; border-bottom: 1px solid var(--cinza-claro);">👤 ${v}</li>`).join('');
+
+  document.getElementById('listaProdutos').innerHTML =
+    PRODUTOS_PADRAO.map(p => `<li style="padding: 8px 0; border-bottom: 1px solid var(--cinza-claro);">📦 ${p}</li>`).join('');
+
+  document.getElementById('listaRegioes').innerHTML =
+    Object.entries(REGIOES_CIDADES).map(([regiao, cidades]) => `
+      <div style="background: var(--azul-suave); padding: 16px; border-radius: 8px;">
+        <strong style="color: var(--azul-escuro);">🗺️ ${regiao}</strong>
+        <ul style="margin-top: 8px; padding-left: 20px; font-size: 13px;">
+          ${cidades.map(c => `<li>${c}</li>`).join('')}
+        </ul>
+      </div>
+    `).join('');
+}
+
+function resetarDados() {
+  if (confirm('Isso apagará TODAS as vendas registradas. Continuar?')) {
+    localStorage.removeItem(STORAGE_KEY);
+    mostrarToast('🔄 Dados restaurados ao estado inicial');
+    atualizarDashboard();
+    renderizarTabelaHistorico();
+  }
+}
+
+/* =========================================================
+   INICIALIZAÇÃO AO CARREGAR A PÁGINA
+   ========================================================= */
+
+document.addEventListener('DOMContentLoaded', () => {
+  popularSelects();
+  atualizarDashboard();
+  atualizarCidades();
+});
+</script>
+
+</body>
+</html>
