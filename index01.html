@@ -1,0 +1,2006 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GlobalSCM - Gestão de Cadeia Logística Global</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  /* =========================================================
+     VARIÁVEIS CSS - Paleta corporativa logística global
+     ========================================================= */
+  :root {
+    --azul-profundo: #0a2540;
+    --azul-corporativo: #1e40af;
+    --azul-maritimo: #1e3a8a;
+    --azul-celeste: #3b82f6;
+    --azul-suave: #dbeafe;
+    --cinza-escuro: #1f2937;
+    --cinza-medio: #6b7280;
+    --cinza-claro: #e5e7eb;
+    --cinza-fundo: #f3f4f6;
+    --branco: #ffffff;
+    --verde: #059669;
+    --verde-claro: #d1fae5;
+    --amarelo: #d97706;
+    --amarelo-claro: #fef3c7;
+    --vermelho: #dc2626;
+    --vermelho-claro: #fee2e2;
+    --roxo: #7c3aed;
+    --sombra: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+    --sombra-media: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06);
+    --sombra-forte: 0 10px 25px -3px rgba(0,0,0,0.1), 0 4px 6px -2px rgba(0,0,0,0.05);
+    --transicao: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+
+  body {
+    background: var(--cinza-fundo);
+    color: var(--cinza-escuro);
+    min-height: 100vh;
+    display: flex;
+  }
+
+  /* =========================================================
+     SIDEBAR - Navegação lateral corporativa
+     ========================================================= */
+  .sidebar {
+    width: 270px;
+    background: linear-gradient(180deg, var(--azul-profundo) 0%, var(--azul-maritimo) 100%);
+    color: var(--branco);
+    padding: 0;
+    position: fixed;
+    height: 100vh;
+    overflow-y: auto;
+    box-shadow: var(--sombra-forte);
+    z-index: 100;
+    transition: var(--transicao);
+  }
+
+  .sidebar-header {
+    padding: 28px 24px 24px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .sidebar-header .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+
+  .sidebar-header .logo-icon {
+    width: 36px;
+    height: 36px;
+    background: var(--azul-celeste);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+  }
+
+  .sidebar-header h1 {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+  }
+
+  .sidebar-header p {
+    font-size: 11px;
+    opacity: 0.6;
+    margin-top: 4px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .nav-section-title {
+    padding: 20px 24px 8px;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    opacity: 0.5;
+    font-weight: 600;
+  }
+
+  .nav-menu {
+    list-style: none;
+  }
+
+  .nav-item {
+    padding: 12px 24px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 13.5px;
+    font-weight: 500;
+    transition: var(--transicao);
+    border-left: 3px solid transparent;
+    color: rgba(255,255,255,0.85);
+  }
+
+  .nav-item:hover {
+    background: rgba(255,255,255,0.06);
+    border-left-color: var(--azul-celeste);
+    color: var(--branco);
+  }
+
+  .nav-item.active {
+    background: rgba(59, 130, 246, 0.15);
+    border-left-color: var(--azul-celeste);
+    color: var(--branco);
+  }
+
+  .nav-icon {
+    font-size: 16px;
+    width: 20px;
+    text-align: center;
+  }
+
+  .sidebar-footer {
+    padding: 20px 24px;
+    margin-top: 20px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    font-size: 11px;
+    opacity: 0.5;
+  }
+
+  /* =========================================================
+     CONTEÚDO PRINCIPAL
+     ========================================================= */
+  .main-content {
+    margin-left: 270px;
+    flex: 1;
+    padding: 32px 40px;
+    width: calc(100% - 270px);
+    min-height: 100vh;
+  }
+
+  .page-header {
+    margin-bottom: 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .page-header h2 {
+    font-size: 26px;
+    color: var(--azul-profundo);
+    font-weight: 700;
+    letter-spacing: -0.3px;
+  }
+
+  .page-header p {
+    color: var(--cinza-medio);
+    margin-top: 4px;
+    font-size: 13.5px;
+  }
+
+  .header-badge {
+    background: var(--azul-suave);
+    color: var(--azul-corporativo);
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .section {
+    display: none;
+  }
+
+  .section.active {
+    display: block;
+    animation: fadeIn 0.35s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* =========================================================
+     KPI CARDS - Indicadores logísticos
+     ========================================================= */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 18px;
+    margin-bottom: 28px;
+  }
+
+  .kpi-card {
+    background: var(--branco);
+    border-radius: 10px;
+    padding: 22px;
+    box-shadow: var(--sombra);
+    transition: var(--transicao);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .kpi-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--sombra-media);
+  }
+
+  .kpi-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 100%;
+    background: var(--azul-celeste);
+  }
+
+  .kpi-card.verde::before { background: var(--verde); }
+  .kpi-card.amarelo::before { background: var(--amarelo); }
+  .kpi-card.vermelho::before { background: var(--vermelho); }
+  .kpi-card.roxo::before { background: var(--roxo); }
+
+  .kpi-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 12px;
+  }
+
+  .kpi-label {
+    font-size: 11.5px;
+    text-transform: uppercase;
+    color: var(--cinza-medio);
+    font-weight: 600;
+    letter-spacing: 0.6px;
+  }
+
+  .kpi-icon {
+    font-size: 20px;
+    opacity: 0.7;
+  }
+
+  .kpi-value {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--azul-profundo);
+    letter-spacing: -0.5px;
+  }
+
+  .kpi-trend {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11.5px;
+    font-weight: 600;
+    margin-top: 8px;
+    padding: 3px 8px;
+    border-radius: 12px;
+  }
+
+  .kpi-trend.up {
+    background: var(--verde-claro);
+    color: var(--verde);
+  }
+
+  .kpi-trend.down {
+    background: var(--vermelho-claro);
+    color: var(--vermelho);
+  }
+
+  .kpi-sub {
+    font-size: 11.5px;
+    color: var(--cinza-medio);
+    margin-top: 6px;
+  }
+
+  /* =========================================================
+     GRÁFICOS
+     ========================================================= */
+  .charts-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 20px;
+    margin-bottom: 24px;
+  }
+
+  .charts-grid.equal {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .chart-box {
+    background: var(--branco);
+    border-radius: 10px;
+    padding: 22px;
+    box-shadow: var(--sombra);
+  }
+
+  .chart-box h3 {
+    font-size: 14.5px;
+    color: var(--azul-profundo);
+    margin-bottom: 4px;
+    font-weight: 600;
+  }
+
+  .chart-box .chart-sub {
+    font-size: 12px;
+    color: var(--cinza-medio);
+    margin-bottom: 16px;
+  }
+
+  .chart-container {
+    position: relative;
+    height: 300px;
+  }
+
+  /* =========================================================
+     FORMULÁRIO
+     ========================================================= */
+  .form-container {
+    background: var(--branco);
+    border-radius: 10px;
+    padding: 32px;
+    box-shadow: var(--sombra);
+  }
+
+  .form-section-title {
+    font-size: 13px;
+    text-transform: uppercase;
+    color: var(--azul-corporativo);
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--azul-suave);
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin-bottom: 24px;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .form-group.span-2 {
+    grid-column: span 2;
+  }
+
+  .form-group label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--cinza-escuro);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    padding: 10px 12px;
+    border: 1.5px solid var(--cinza-claro);
+    border-radius: 6px;
+    font-size: 13.5px;
+    transition: var(--transicao);
+    background: var(--branco);
+    font-family: inherit;
+  }
+
+  .form-group input:focus,
+  .form-group select:focus,
+  .form-group textarea:focus {
+    outline: none;
+    border-color: var(--azul-celeste);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+  }
+
+  .cost-summary {
+    background: linear-gradient(135deg, var(--azul-profundo) 0%, var(--azul-maritimo) 100%);
+    color: var(--branco);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin-bottom: 24px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+  }
+
+  .cost-item {
+    text-align: center;
+  }
+
+  .cost-item .label {
+    font-size: 11px;
+    opacity: 0.75;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+  }
+
+  .cost-item .value {
+    font-size: 20px;
+    font-weight: 700;
+  }
+
+  .btn {
+    padding: 11px 22px;
+    border: none;
+    border-radius: 6px;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transicao);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: inherit;
+  }
+
+  .btn-primary {
+    background: var(--azul-corporativo);
+    color: var(--branco);
+  }
+
+  .btn-primary:hover {
+    background: var(--azul-profundo);
+    transform: translateY(-1px);
+    box-shadow: var(--sombra-media);
+  }
+
+  .btn-secondary {
+    background: var(--cinza-claro);
+    color: var(--cinza-escuro);
+  }
+
+  .btn-secondary:hover {
+    background: #d1d5db;
+  }
+
+  .btn-danger {
+    background: var(--vermelho);
+    color: var(--branco);
+    padding: 6px 12px;
+    font-size: 11.5px;
+  }
+
+  .form-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 8px;
+  }
+
+  /* =========================================================
+     TABELA
+     ========================================================= */
+  .table-container {
+    background: var(--branco);
+    border-radius: 10px;
+    padding: 22px;
+    box-shadow: var(--sombra);
+    overflow-x: auto;
+  }
+
+  .table-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .table-header h3 {
+    font-size: 14.5px;
+    color: var(--azul-profundo);
+    font-weight: 600;
+  }
+
+  .table-filters {
+    display: flex;
+    gap: 8px;
+  }
+
+  .filter-chip {
+    padding: 6px 12px;
+    border: 1px solid var(--cinza-claro);
+    background: var(--branco);
+    border-radius: 16px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: var(--transicao);
+    font-weight: 500;
+    color: var(--cinza-medio);
+  }
+
+  .filter-chip:hover,
+  .filter-chip.active {
+    background: var(--azul-corporativo);
+    color: var(--branco);
+    border-color: var(--azul-corporativo);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  th {
+    text-align: left;
+    padding: 12px 10px;
+    background: var(--cinza-fundo);
+    font-size: 11px;
+    text-transform: uppercase;
+    color: var(--cinza-medio);
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    border-bottom: 1px solid var(--cinza-claro);
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 14px 10px;
+    border-bottom: 1px solid var(--cinza-claro);
+    font-size: 13px;
+    color: var(--cinza-escuro);
+  }
+
+  tr:hover td {
+    background: var(--azul-suave);
+  }
+
+  .badge {
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
+
+  .badge-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  .badge-transito { background: #dbeafe; color: #1e40af; }
+  .badge-transito .badge-dot { background: #1e40af; }
+  .badge-entregue { background: var(--verde-claro); color: var(--verde); }
+  .badge-entregue .badge-dot { background: var(--verde); }
+  .badge-alfandega { background: var(--amarelo-claro); color: var(--amarelo); }
+  .badge-alfandega .badge-dot { background: var(--amarelo); }
+  .badge-atrasado { background: var(--vermelho-claro); color: var(--vermelho); }
+  .badge-atrasado .badge-dot { background: var(--vermelho); }
+  .badge-producao { background: #ede9fe; color: var(--roxo); }
+  .badge-producao .badge-dot { background: var(--roxo); }
+  .badge-despachado { background: #cffafe; color: #0e7490; }
+  .badge-despachado .badge-dot { background: #0e7490; }
+
+  .modal-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11.5px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-weight: 600;
+  }
+
+  .modal-maritimo { background: #dbeafe; color: #1e40af; }
+  .modal-aereo { background: #fce7f3; color: #be185d; }
+  .modal-rodoviario { background: #fef3c7; color: #92400e; }
+  .modal-ferroviario { background: #d1fae5; color: #065f46; }
+
+  .incoterm {
+    font-family: 'Courier New', monospace;
+    font-weight: 700;
+    color: var(--azul-corporativo);
+    font-size: 12px;
+  }
+
+  /* =========================================================
+     TOAST DE FEEDBACK
+     ========================================================= */
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    background: var(--verde);
+    color: var(--branco);
+    padding: 14px 22px;
+    border-radius: 8px;
+    box-shadow: var(--sombra-forte);
+    font-size: 13.5px;
+    font-weight: 500;
+    transform: translateX(400px);
+    transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .toast.show {
+    transform: translateX(0);
+  }
+
+  .toast.error {
+    background: var(--vermelho);
+  }
+
+  /* =========================================================
+     CADASTROS GRID
+     ========================================================= */
+  .cadastros-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 18px;
+  }
+
+  .cadastro-card {
+    background: var(--branco);
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: var(--sombra);
+  }
+
+  .cadastro-card h4 {
+    font-size: 13px;
+    color: var(--azul-profundo);
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--cinza-claro);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .cadastro-list {
+    list-style: none;
+  }
+
+  .cadastro-list li {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--cinza-fundo);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+  }
+
+  .cadastro-list li:last-child {
+    border-bottom: none;
+  }
+
+  .cadastro-list .flag {
+    font-size: 16px;
+    margin-right: 8px;
+  }
+
+  .cadastro-list .sub {
+    font-size: 11px;
+    color: var(--cinza-medio);
+  }
+
+  /* =========================================================
+     RESPONSIVIDADE
+     ========================================================= */
+  @media (max-width: 1024px) {
+    .sidebar {
+      transform: translateX(-100%);
+    }
+    .sidebar.open {
+      transform: translateX(0);
+    }
+    .main-content {
+      margin-left: 0;
+      width: 100%;
+      padding: 20px;
+    }
+    .charts-grid,
+    .charts-grid.equal {
+      grid-template-columns: 1fr;
+    }
+    .form-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+    .cost-summary {
+      grid-template-columns: 1fr 1fr;
+    }
+    .menu-toggle {
+      display: block !important;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .form-grid {
+      grid-template-columns: 1fr;
+    }
+    .form-group.span-2 {
+      grid-column: span 1;
+    }
+    .cost-summary {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .menu-toggle {
+    display: none;
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    z-index: 200;
+    background: var(--azul-corporativo);
+    color: var(--branco);
+    border: none;
+    padding: 10px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 18px;
+    box-shadow: var(--sombra-media);
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 50px 20px;
+    color: var(--cinza-medio);
+  }
+
+  .empty-state-icon {
+    font-size: 48px;
+    opacity: 0.3;
+    margin-bottom: 12px;
+  }
+
+  .progress-bar {
+    width: 100%;
+    height: 6px;
+    background: var(--cinza-claro);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-top: 6px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--azul-celeste);
+    border-radius: 3px;
+    transition: width 0.5s ease;
+  }
+</style>
+</head>
+<body>
+
+<button class="menu-toggle" onclick="document.querySelector('.sidebar').classList.toggle('open')">☰</button>
+
+<!-- =========================================================
+     SIDEBAR DE NAVEGAÇÃO
+     ========================================================= -->
+<aside class="sidebar">
+  <div class="sidebar-header">
+    <div class="logo">
+      <div class="logo-icon">🌐</div>
+      <h1>GlobalSCM</h1>
+    </div>
+    <p>Supply Chain Management</p>
+  </div>
+
+  <div class="nav-section-title">Operações</div>
+  <ul class="nav-menu">
+    <li class="nav-item active" data-section="dashboard">
+      <span class="nav-icon">📊</span> Control Tower
+    </li>
+    <li class="nav-item" data-section="novo-embarque">
+      <span class="nav-icon">📦</span> Novo Embarque
+    </li>
+    <li class="nav-item" data-section="operacoes">
+      <span class="nav-icon">🚢</span> Operações Ativas
+    </li>
+  </ul>
+
+  <div class="nav-section-title">Cadastros</div>
+  <ul class="nav-menu">
+    <li class="nav-item" data-section="fornecedores">
+      <span class="nav-icon">🏭</span> Fornecedores Globais
+    </li>
+    <li class="nav-item" data-section="rotas">
+      <span class="nav-icon">🗺️</span> Rotas & Modais
+    </li>
+  </ul>
+
+  <div class="sidebar-footer">
+    <div>v2.1.0 • Enterprise</div>
+    <div style="margin-top: 4px;">© 2026 GlobalSCM</div>
+  </div>
+</aside>
+
+<!-- =========================================================
+     CONTEÚDO PRINCIPAL
+     ========================================================= -->
+<main class="main-content">
+
+  <!-- CONTROL TOWER / DASHBOARD -->
+  <section id="dashboard" class="section active">
+    <div class="page-header">
+      <div>
+        <h2>Control Tower</h2>
+        <p>Visão consolidada da cadeia logística global em tempo real</p>
+      </div>
+      <div class="header-badge">🟢 Sistema Operacional</div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-header">
+          <div class="kpi-label">OTIF (On Time In Full)</div>
+          <div class="kpi-icon">🎯</div>
+        </div>
+        <div class="kpi-value" id="kpiOtif">0%</div>
+        <div class="kpi-sub">Meta global: 95%</div>
+        <div class="progress-bar"><div class="progress-fill" id="barOtif" style="width:0%"></div></div>
+      </div>
+
+      <div class="kpi-card verde">
+        <div class="kpi-header">
+          <div class="kpi-label">Lead Time Médio</div>
+          <div class="kpi-icon">⏱️</div>
+        </div>
+        <div class="kpi-value" id="kpiLeadTime">0 dias</div>
+        <div class="kpi-sub">Tempo origem → destino</div>
+      </div>
+
+      <div class="kpi-card roxo">
+        <div class="kpi-header">
+          <div class="kpi-label">Custo Logístico Total</div>
+          <div class="kpi-icon">💰</div>
+        </div>
+        <div class="kpi-value" id="kpiCusto">US$ 0</div>
+        <div class="kpi-sub">Frete + Seguro + Taxas</div>
+      </div>
+
+      <div class="kpi-card amarelo">
+        <div class="kpi-header">
+          <div class="kpi-label">Embarques Ativos</div>
+          <div class="kpi-icon">🚢</div>
+        </div>
+        <div class="kpi-value" id="kpiAtivos">0</div>
+        <div class="kpi-sub" id="kpiAtivosSub">Em trânsito / Alfândega</div>
+      </div>
+
+      <div class="kpi-card vermelho">
+        <div class="kpi-header">
+          <div class="kpi-label">Embarques Atrasados</div>
+          <div class="kpi-icon">⚠️</div>
+        </div>
+        <div class="kpi-value" id="kpiAtrasados">0</div>
+        <div class="kpi-sub">Requer ação imediata</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-header">
+          <div class="kpi-label">TEUs Movimentados</div>
+          <div class="kpi-icon">📦</div>
+        </div>
+        <div class="kpi-value" id="kpiTeus">0</div>
+        <div class="kpi-sub">Unidades equivalentes 20'</div>
+      </div>
+    </div>
+
+    <div class="charts-grid">
+      <div class="chart-box">
+        <h3>📈 Evolução de Embarques por Mês</h3>
+        <div class="chart-sub">Volume de operações nos últimos 6 meses</div>
+        <div class="chart-container">
+          <canvas id="chartEvolucao"></canvas>
+        </div>
+      </div>
+      <div class="chart-box">
+        <h3>🚚 Distribuição por Modal</h3>
+        <div class="chart-sub">Participação de cada modal de transporte</div>
+        <div class="chart-container">
+          <canvas id="chartModal"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="charts-grid equal">
+      <div class="chart-box">
+        <h3>🌍 Top Rotas Comerciais</h3>
+        <div class="chart-sub">Origem → Destino por volume de embarques</div>
+        <div class="chart-container">
+          <canvas id="chartRotas"></canvas>
+        </div>
+      </div>
+      <div class="chart-box">
+        <h3>📊 Status dos Embarques</h3>
+        <div class="chart-sub">Distribuição atual por estágio operacional</div>
+        <div class="chart-container">
+          <canvas id="chartStatus"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-container">
+      <div class="table-header">
+        <h3>🔔 Embarques Recentes</h3>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>BL / AWB</th>
+            <th>Fornecedor</th>
+            <th>Rota</th>
+            <th>Modal</th>
+            <th>ETA</th>
+            <th>Status</th>
+            <th>Valor</th>
+          </tr>
+        </thead>
+        <tbody id="tabelaRecentes"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- NOVO EMBARQUE -->
+  <section id="novo-embarque" class="section">
+    <div class="page-header">
+      <div>
+        <h2>Registrar Novo Embarque</h2>
+        <p>Cadastro completo de operação logística internacional</p>
+      </div>
+    </div>
+
+    <div class="form-container">
+      <form id="formEmbarque">
+        <div class="form-section-title">📋 Identificação da Operação</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Nº BL / AWB *</label>
+            <input type="text" id="bl" placeholder="Ex: MSCU1234567" required>
+          </div>
+          <div class="form-group">
+            <label>Purchase Order (PO) *</label>
+            <input type="text" id="po" placeholder="Ex: PO-2026-0847" required>
+          </div>
+          <div class="form-group">
+            <label>Incoterm *</label>
+            <select id="incoterm" required>
+              <option value="">Selecione...</option>
+              <option value="EXW">EXW - Ex Works</option>
+              <option value="FOB">FOB - Free On Board</option>
+              <option value="CIF">CIF - Cost, Insurance & Freight</option>
+              <option value="CFR">CFR - Cost & Freight</option>
+              <option value="DAP">DAP - Delivered At Place</option>
+              <option value="DDP">DDP - Delivered Duty Paid</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-section-title">🏭 Origem & Destino</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Fornecedor *</label>
+            <select id="fornecedor" required></select>
+          </div>
+          <div class="form-group">
+            <label>Porto/Aeroporto Origem *</label>
+            <select id="origem" required></select>
+          </div>
+          <div class="form-group">
+            <label>País Origem</label>
+            <input type="text" id="paisOrigem" readonly style="background: var(--cinza-fundo);">
+          </div>
+          <div class="form-group">
+            <label>Porto/Aeroporto Destino *</label>
+            <select id="destino" required></select>
+          </div>
+          <div class="form-group">
+            <label>País Destino</label>
+            <input type="text" id="paisDestino" readonly style="background: var(--cinza-fundo);">
+          </div>
+          <div class="form-group">
+            <label>Centro de Distribuição Final</label>
+            <select id="cd">
+              <option value="CD São Paulo">CD São Paulo (Guarulhos)</option>
+              <option value="CD Rio de Janeiro">CD Rio de Janeiro (Itaguaí)</option>
+              <option value="CD Curitiba">CD Curitiba (Araucária)</option>
+              <option value="CD Manaus">CD Manaus (ZFM)</option>
+              <option value="CD Recife">CD Recife (Suape)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-section-title">🚚 Transporte & Carga</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Modal de Transporte *</label>
+            <select id="modal" required>
+              <option value="">Selecione...</option>
+              <option value="Marítimo">🚢 Marítimo</option>
+              <option value="Aéreo">✈️ Aéreo</option>
+              <option value="Rodoviário">🚛 Rodoviário</option>
+              <option value="Ferroviário">🚆 Ferroviário</option>
+              <option value="Multimodal">🔄 Multimodal</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Tipo de Container</label>
+            <select id="container">
+              <option value="N/A">N/A (carga solta/aérea)</option>
+              <option value="20' DV">20' DV (Dry Van)</option>
+              <option value="40' DV">40' DV (Dry Van)</option>
+              <option value="40' HC">40' HC (High Cube)</option>
+              <option value="20' RF">20' RF (Reefer)</option>
+              <option value="40' RF">40' RF (Reefer)</option>
+              <option value="Open Top">Open Top</option>
+              <option value="Flat Rack">Flat Rack</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>TEUs</label>
+            <input type="number" id="teus" min="0" step="0.5" value="1">
+          </div>
+          <div class="form-group">
+            <label>Peso (kg) *</label>
+            <input type="number" id="peso" min="0" step="0.01" required>
+          </div>
+          <div class="form-group">
+            <label>Cubagem (m³)</label>
+            <input type="number" id="cubagem" min="0" step="0.01">
+          </div>
+          <div class="form-group">
+            <label>SKU / Produto *</label>
+            <input type="text" id="produto" placeholder="Ex: Componentes eletrônicos" required>
+          </div>
+        </div>
+
+        <div class="form-section-title">📅 Datas & Custos (USD)</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Data de Embarque *</label>
+            <input type="date" id="dataEmbarque" required>
+          </div>
+          <div class="form-group">
+            <label>ETA Previsto *</label>
+            <input type="date" id="eta" required>
+          </div>
+          <div class="form-group">
+            <label>Status Inicial *</label>
+            <select id="status" required>
+              <option value="Em produção">Em produção</option>
+              <option value="Despachado">Despachado</option>
+              <option value="Em trânsito" selected>Em trânsito</option>
+              <option value="Na alfândega">Na alfândega</option>
+              <option value="Entregue">Entregue</option>
+              <option value="Atrasado">Atrasado</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Valor da Mercadoria (USD) *</label>
+            <input type="number" id="valorMercadoria" min="0" step="0.01" required>
+          </div>
+          <div class="form-group">
+            <label>Frete (USD) *</label>
+            <input type="number" id="frete" min="0" step="0.01" required>
+          </div>
+          <div class="form-group">
+            <label>Seguro (USD)</label>
+            <input type="number" id="seguro" min="0" step="0.01" value="0">
+          </div>
+          <div class="form-group">
+            <label>Taxas Portuárias (USD)</label>
+            <input type="number" id="taxas" min="0" step="0.01" value="0">
+          </div>
+          <div class="form-group">
+            <label>Carrier / Transportadora</label>
+            <input type="text" id="carrier" placeholder="Ex: Maersk, MSC, LATAM Cargo">
+          </div>
+        </div>
+
+        <div class="cost-summary">
+          <div class="cost-item">
+            <div class="label">Mercadoria</div>
+            <div class="value" id="sumMercadoria">US$ 0</div>
+          </div>
+          <div class="cost-item">
+            <div class="label">Frete</div>
+            <div class="value" id="sumFrete">US$ 0</div>
+          </div>
+          <div class="cost-item">
+            <div class="label">Seguro + Taxas</div>
+            <div class="value" id="sumOutros">US$ 0</div>
+          </div>
+          <div class="cost-item">
+            <div class="label">Custo Total (Landed)</div>
+            <div class="value" id="sumTotal">US$ 0</div>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">💾 Registrar Embarque</button>
+          <button type="reset" class="btn btn-secondary">🔄 Limpar</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- OPERAÇÕES ATIVAS -->
+  <section id="operacoes" class="section">
+    <div class="page-header">
+      <div>
+        <h2>Operações Ativas</h2>
+        <p>Gerenciamento de todos os embarques da cadeia global</p>
+      </div>
+    </div>
+
+    <div class="table-container">
+      <div class="table-header">
+        <h3>📋 Todos os Embarques</h3>
+        <div class="table-filters">
+          <span class="filter-chip active" data-filter="todos">Todos</span>
+          <span class="filter-chip" data-filter="Em trânsito">Em trânsito</span>
+          <span class="filter-chip" data-filter="Na alfândega">Alfândega</span>
+          <span class="filter-chip" data-filter="Entregue">Entregue</span>
+          <span class="filter-chip" data-filter="Atrasado">Atrasado</span>
+        </div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>BL / AWB</th>
+            <th>PO</th>
+            <th>Fornecedor</th>
+            <th>Rota</th>
+            <th>Modal</th>
+            <th>Incoterm</th>
+            <th>Embarque</th>
+            <th>ETA</th>
+            <th>Status</th>
+            <th>Custo</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody id="tabelaOperacoes"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- FORNECEDORES GLOBAIS -->
+  <section id="fornecedores" class="section">
+    <div class="page-header">
+      <div>
+        <h2>Fornecedores Globais</h2>
+        <p>Base de suppliers estratégicos da cadeia</p>
+      </div>
+    </div>
+
+    <div class="cadastros-grid" id="gridFornecedores"></div>
+  </section>
+
+  <!-- ROTAS & MODAIS -->
+  <section id="rotas" class="section">
+    <div class="page-header">
+      <div>
+        <h2>Rotas & Infraestrutura</h2>
+        <p>Portos, aeroportos e hubs logísticos operados</p>
+      </div>
+    </div>
+
+    <div class="charts-grid equal">
+      <div class="cadastro-card">
+        <h4>🚢 Portos Marítimos</h4>
+        <ul class="cadastro-list" id="listaPortos"></ul>
+      </div>
+      <div class="cadastro-card">
+        <h4>✈️ Aeroportos / Hubs Aéreos</h4>
+        <ul class="cadastro-list" id="listaAeroportos"></ul>
+      </div>
+    </div>
+
+    <div class="cadastro-card" style="margin-top: 20px;">
+      <h4>🏭 Centros de Distribuição (CDs)</h4>
+      <ul class="cadastro-list" id="listaCDs"></ul>
+    </div>
+
+    <div class="form-actions" style="margin-top: 24px;">
+      <button class="btn btn-secondary" onclick="resetarDados()">🔄 Restaurar Dados Iniciais</button>
+      <button class="btn btn-primary" onclick="carregarDadosDemo()">📥 Carregar Dados Demo</button>
+    </div>
+  </section>
+
+</main>
+
+<!-- TOAST DE FEEDBACK -->
+<div id="toast" class="toast"></div>
+
+<script>
+/* =========================================================
+   DADOS BASE - Cadeia Logística Global Real
+   ========================================================= */
+
+// Fornecedores globais estratégicos (empresas reais do mercado)
+const FORNECEDORES = [
+  { nome: 'Foxconn Technology', pais: 'China', flag: '🇨🇳', cidade: 'Shenzhen', segmento: 'Eletrônicos' },
+  { nome: 'Samsung SDI', pais: 'Coreia do Sul', flag: '🇰🇷', cidade: 'Seoul', segmento: 'Baterias' },
+  { nome: 'BASF SE', pais: 'Alemanha', flag: '🇩🇪', cidade: 'Ludwigshafen', segmento: 'Químicos' },
+  { nome: 'Siemens AG', pais: 'Alemanha', flag: '🇩🇪', cidade: 'Munich', segmento: 'Automação' },
+  { nome: 'Bosch GmbH', pais: 'Alemanha', flag: '🇩🇪', cidade: 'Stuttgart', segmento: 'Autopeças' },
+  { nome: 'TSMC', pais: 'Taiwan', flag: '🇹🇼', cidade: 'Hsinchu', segmento: 'Semicondutores' },
+  { nome: 'Toyota Tsusho', pais: 'Japão', flag: '🇯🇵', cidade: 'Toyota', segmento: 'Autopeças' },
+  { nome: 'Nestlé S.A.', pais: 'Suíça', flag: '🇨🇭', cidade: 'Vevey', segmento: 'Alimentos' },
+  { nome: 'Cargill Inc.', pais: 'EUA', flag: '🇺🇸', cidade: 'Minnesota', segmento: 'Commodities' },
+  { nome: 'ArcelorMittal', pais: 'Luxemburgo', flag: '🇱🇺', cidade: 'Luxemburgo', segmento: 'Siderurgia' },
+  { nome: 'LG Chem', pais: 'Coreia do Sul', flag: '🇰🇷', cidade: 'Seoul', segmento: 'Químicos' },
+  { nome: 'Honeywell', pais: 'EUA', flag: '🇺🇸', cidade: 'Charlotte', segmento: 'Indústria' }
+];
+
+// Portos e aeroportos internacionais
+const PORTOS = [
+  { codigo: 'CNSHA', nome: 'Shanghai', pais: 'China', flag: '🇨🇳', tipo: 'Porto' },
+  { codigo: 'CNSZX', nome: 'Shenzhen (Yantian)', pais: 'China', flag: '🇨🇳', tipo: 'Porto' },
+  { codigo: 'CNNGB', nome: 'Ningbo', pais: 'China', flag: '🇨🇳', tipo: 'Porto' },
+  { codigo: 'SGSIN', nome: 'Singapura (PSA)', pais: 'Singapura', flag: '🇸🇬', tipo: 'Porto' },
+  { codigo: 'KRPUS', nome: 'Busan', pais: 'Coreia do Sul', flag: '🇰🇷', tipo: 'Porto' },
+  { codigo: 'JPYOK', nome: 'Yokohama', pais: 'Japão', flag: '🇯🇵', tipo: 'Porto' },
+  { codigo: 'NLRTM', nome: 'Rotterdam', pais: 'Holanda', flag: '🇳🇱', tipo: 'Porto' },
+  { codigo: 'DEHAM', nome: 'Hamburgo', pais: 'Alemanha', flag: '🇩🇪', tipo: 'Porto' },
+  { codigo: 'USSAV', nome: 'Savannah', pais: 'EUA', flag: '🇺🇸', tipo: 'Porto' },
+  { codigo: 'USLAX', nome: 'Los Angeles', pais: 'EUA', flag: '🇺🇸', tipo: 'Porto' },
+  { codigo: 'BRSSZ', nome: 'Santos', pais: 'Brasil', flag: '🇧🇷', tipo: 'Porto' },
+  { codigo: 'BRRIO', nome: 'Rio de Janeiro', pais: 'Brasil', flag: '🇧🇷', tipo: 'Porto' },
+  { codigo: 'BRSSA', nome: 'Salvador', pais: 'Brasil', flag: '🇧🇷', tipo: 'Porto' },
+  { codigo: 'BRSUA', nome: 'Suape', pais: 'Brasil', flag: '🇧🇷', tipo: 'Porto' },
+  { codigo: 'BRMAO', nome: 'Manaus', pais: 'Brasil', flag: '🇧🇷', tipo: 'Porto' }
+];
+
+const AEROPORTOS = [
+  { codigo: 'PVG', nome: 'Shanghai Pudong', pais: 'China', flag: '🇨🇳', tipo: 'Aeroporto' },
+  { codigo: 'ICN', nome: 'Incheon', pais: 'Coreia do Sul', flag: '🇰🇷', tipo: 'Aeroporto' },
+  { codigo: 'NRT', nome: 'Narita (Tokyo)', pais: 'Japão', flag: '🇯🇵', tipo: 'Aeroporto' },
+  { codigo: 'FRA', nome: 'Frankfurt', pais: 'Alemanha', flag: '🇩🇪', tipo: 'Aeroporto' },
+  { codigo: 'AMS', nome: 'Schiphol (Amsterdam)', pais: 'Holanda', flag: '🇳🇱', tipo: 'Aeroporto' },
+  { codigo: 'JFK', nome: 'JFK (New York)', pais: 'EUA', flag: '🇺🇸', tipo: 'Aeroporto' },
+  { codigo: 'MIA', nome: 'Miami', pais: 'EUA', flag: '🇺🇸', tipo: 'Aeroporto' },
+  { codigo: 'GRU', nome: 'Guarulhos (SP)', pais: 'Brasil', flag: '🇧🇷', tipo: 'Aeroporto' },
+  { codigo: 'VCP', nome: 'Viracopos (Campinas)', pais: 'Brasil', flag: '🇧🇷', tipo: 'Aeroporto' },
+  { codigo: 'GIG', nome: 'Galeão (RJ)', pais: 'Brasil', flag: '🇧🇷', tipo: 'Aeroporto' }
+];
+
+const CENTROS_DISTRIBUICAO = [
+  { nome: 'CD São Paulo (Guarulhos)', estado: 'SP', area: '45.000 m²' },
+  { nome: 'CD Rio de Janeiro (Itaguaí)', estado: 'RJ', area: '28.000 m²' },
+  { nome: 'CD Curitiba (Araucária)', estado: 'PR', area: '32.000 m²' },
+  { nome: 'CD Manaus (ZFM)', estado: 'AM', area: '18.000 m²' },
+  { nome: 'CD Recife (Suape)', estado: 'PE', area: '22.000 m²' }
+];
+
+// Lead times médios por modal (dias) - referência de mercado
+const LEAD_TIMES = {
+  'Marítimo': { 'China': 35, 'Coreia do Sul': 32, 'Japão': 30, 'Alemanha': 28, 'EUA': 25, 'default': 30 },
+  'Aéreo': { 'China': 6, 'Coreia do Sul': 5, 'Japão': 5, 'Alemanha': 4, 'EUA': 3, 'default': 5 },
+  'Rodoviário': { 'default': 7 },
+  'Ferroviário': { 'default': 15 },
+  'Multimodal': { 'default': 25 }
+};
+
+/* =========================================================
+   PERSISTÊNCIA NO LOCALSTORAGE
+   - Chave: globalscm_embarques
+   - Mantém histórico entre sessões do navegador
+   ========================================================= */
+
+const STORAGE_KEY = 'globalscm_embarques';
+
+function carregarEmbarques() {
+  const dados = localStorage.getItem(STORAGE_KEY);
+  return dados ? JSON.parse(dados) : [];
+}
+
+function salvarEmbarques(embarques) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(embarques));
+}
+
+function adicionarEmbarque(emb) {
+  const lista = carregarEmbarques();
+  lista.unshift(emb);
+  salvarEmbarques(lista);
+}
+
+function removerEmbarque(id) {
+  let lista = carregarEmbarques();
+  lista = lista.filter(e => e.id !== id);
+  salvarEmbarques(lista);
+}
+
+/* =========================================================
+   UTILITÁRIOS
+   ========================================================= */
+
+function formatarUSD(valor) {
+  return 'US$ ' + Number(valor).toLocaleString('en-US', {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0
+  });
+}
+
+function formatarData(iso) {
+  if (!iso) return '-';
+  const d = new Date(iso + 'T00:00:00');
+  return d.toLocaleDateString('pt-BR');
+}
+
+function diffDias(data1, data2) {
+  const d1 = new Date(data1);
+  const d2 = new Date(data2);
+  return Math.round((d2 - d1) / (1000 * 60 * 60 * 24));
+}
+
+function gerarId() {
+  return Date.now().toString(36) + Math.random().toString(36).substr(2, 5);
+}
+
+function mostrarToast(mensagem, tipo = 'sucesso') {
+  const toast = document.getElementById('toast');
+  toast.textContent = mensagem;
+  toast.className = 'toast show' + (tipo === 'erro' ? ' error' : '');
+  setTimeout(() => toast.classList.remove('show'), 3200);
+}
+
+function classeStatus(status) {
+  const map = {
+    'Em produção': 'badge-producao',
+    'Despachado': 'badge-despachado',
+    'Em trânsito': 'badge-transito',
+    'Na alfândega': 'badge-alfandega',
+    'Entregue': 'badge-entregue',
+    'Atrasado': 'badge-atrasado'
+  };
+  return map[status] || 'badge-transito';
+}
+
+function classeModal(modal) {
+  const map = {
+    'Marítimo': 'modal-maritimo',
+    'Aéreo': 'modal-aereo',
+    'Rodoviário': 'modal-rodoviario',
+    'Ferroviário': 'modal-ferroviario',
+    'Multimodal': 'modal-maritimo'
+  };
+  return map[modal] || 'modal-maritimo';
+}
+
+function iconeModal(modal) {
+  const map = {
+    'Marítimo': '🚢',
+    'Aéreo': '✈️',
+    'Rodoviário': '🚛',
+    'Ferroviário': '🚆',
+    'Multimodal': '🔄'
+  };
+  return map[modal] || '📦';
+}
+
+/* =========================================================
+   POPULAÇÃO DE SELECTS
+   ========================================================= */
+
+function popularSelects() {
+  // Fornecedores
+  const selForn = document.getElementById('fornecedor');
+  selForn.innerHTML = '<option value="">Selecione...</option>' +
+    FORNECEDORES.map(f => `<option value="${f.nome}" data-pais="${f.pais}">${f.flag} ${f.nome} (${f.pais})</option>`).join('');
+
+  // Portos de origem (todos)
+  const selOrigem = document.getElementById('origem');
+  const todosLocais = [...PORTOS, ...AEROPORTOS];
+  selOrigem.innerHTML = '<option value="">Selecione...</option>' +
+    todosLocais.map(l => `<option value="${l.codigo}" data-pais="${l.pais}">${l.flag} ${l.nome} (${l.codigo})</option>`).join('');
+
+  // Portos de destino (foco Brasil)
+  const selDestino = document.getElementById('destino');
+  const destinos = todosLocais.filter(l => l.pais === 'Brasil' || ['NLRTM', 'DEHAM', 'USSAV', 'MIA'].includes(l.codigo));
+  selDestino.innerHTML = '<option value="">Selecione...</option>' +
+    destinos.map(l => `<option value="${l.codigo}" data-pais="${l.pais}">${l.flag} ${l.nome} (${l.codigo})</option>`).join('');
+
+  // Atualiza países automaticamente
+  selOrigem.addEventListener('change', () => {
+    const opt = selOrigem.selectedOptions[0];
+    document.getElementById('paisOrigem').value = opt?.dataset.pais || '';
+  });
+  selDestino.addEventListener('change', () => {
+    const opt = selDestino.selectedOptions[0];
+    document.getElementById('paisDestino').value = opt?.dataset.pais || '';
+  });
+}
+
+/* =========================================================
+   CÁLCULO AUTOMÁTICO DE CUSTOS (Landed Cost)
+   ========================================================= */
+
+function atualizarCustos() {
+  const merc = parseFloat(document.getElementById('valorMercadoria').value) || 0;
+  const frete = parseFloat(document.getElementById('frete').value) || 0;
+  const seguro = parseFloat(document.getElementById('seguro').value) || 0;
+  const taxas = parseFloat(document.getElementById('taxas').value) || 0;
+
+  document.getElementById('sumMercadoria').textContent = formatarUSD(merc);
+  document.getElementById('sumFrete').textContent = formatarUSD(frete);
+  document.getElementById('sumOutros').textContent = formatarUSD(seguro + taxas);
+  document.getElementById('sumTotal').textContent = formatarUSD(merc + frete + seguro + taxas);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  ['valorMercadoria', 'frete', 'seguro', 'taxas'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('input', atualizarCustos);
+  });
+});
+
+/* =========================================================
+   SUBMISSÃO DO FORMULÁRIO DE EMBARQUE
+   ========================================================= */
+
+document.addEventListener('DOMContentLoaded', () => {
+  const form = document.getElementById('formEmbarque');
+  if (!form) return;
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+
+    const mercadoria = parseFloat(document.getElementById('valorMercadoria').value) || 0;
+    const frete = parseFloat(document.getElementById('frete').value) || 0;
+    const seguro = parseFloat(document.getElementById('seguro').value) || 0;
+    const taxas = parseFloat(document.getElementById('taxas').value) || 0;
+
+    const fornecedorNome = document.getElementById('fornecedor').value;
+    const fornObj = FORNECEDORES.find(f => f.nome === fornecedorNome);
+
+    const origemCod = document.getElementById('origem').value;
+    const destinoCod = document.getElementById('destino').value;
+    const origemLoc = [...PORTOS, ...AEROPORTOS].find(l => l.codigo === origemCod);
+    const destinoLoc = [...PORTOS, ...AEROPORTOS].find(l => l.codigo === destinoCod);
+
+    const embarque = {
+      id: gerarId(),
+      criadoEm: new Date().toISOString(),
+      bl: document.getElementById('bl').value.toUpperCase(),
+      po: document.getElementById('po').value.toUpperCase(),
+      incoterm: document.getElementById('incoterm').value,
+      fornecedor: fornecedorNome,
+      fornecedorPais: fornObj?.pais || '',
+      fornecedorFlag: fornObj?.flag || '🏭',
+      origem: origemCod,
+      origemNome: origemLoc?.nome || '',
+      origemPais: origemLoc?.pais || '',
+      destino: destinoCod,
+      destinoNome: destinoLoc?.nome || '',
+      destinoPais: destinoLoc?.pais || '',
+      cd: document.getElementById('cd').value,
+      modal: document.getElementById('modal').value,
+      container: document.getElementById('container').value,
+      teus: parseFloat(document.getElementById('teus').value) || 0,
+      peso: parseFloat(document.getElementById('peso').value) || 0,
+      cubagem: parseFloat(document.getElementById('cubagem').value) || 0,
+      produto: document.getElementById('produto').value,
+      dataEmbarque: document.getElementById('dataEmbarque').value,
+      eta: document.getElementById('eta').value,
+      status: document.getElementById('status').value,
+      valorMercadoria: mercadoria,
+      frete: frete,
+      seguro: seguro,
+      taxas: taxas,
+      custoTotal: mercadoria + frete + seguro + taxas,
+      carrier: document.getElementById('carrier').value
+    };
+
+    adicionarEmbarque(embarque);
+    mostrarToast('✅ Embarque registrado na Control Tower');
+    form.reset();
+    atualizarCustos();
+    atualizarDashboard();
+  });
+});
+
+/* =========================================================
+   NAVEGAÇÃO
+   ========================================================= */
+
+document.querySelectorAll('.nav-item').forEach(item => {
+  item.addEventListener('click', () => {
+    document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    item.classList.add('active');
+    const sectionId = item.dataset.section;
+    document.getElementById(sectionId).classList.add('active');
+
+    if (sectionId === 'dashboard') atualizarDashboard();
+    if (sectionId === 'operacoes') renderizarOperacoes();
+    if (sectionId === 'fornecedores') renderizarFornecedores();
+    if (sectionId === 'rotas') renderizarRotas();
+
+    if (window.innerWidth <= 1024) {
+      document.querySelector('.sidebar').classList.remove('open');
+    }
+  });
+});
+
+/* =========================================================
+   DASHBOARD - KPIs e Gráficos
+   ========================================================= */
+
+let charts = {};
+
+function calcularOTIF(embarques) {
+  if (embarques.length === 0) return 0;
+  const entregues = embarques.filter(e => e.status === 'Entregue');
+  if (entregues.length === 0) {
+    // Calcula baseado nos em trânsito: se ETA >= hoje, está no prazo
+    const ativos = embarques.filter(e => !['Entregue', 'Atrasado'].includes(e.status));
+    if (ativos.length === 0) return 0;
+    const noPrazo = ativos.filter(e => new Date(e.eta) >= new Date()).length;
+    return (noPrazo / ativos.length) * 100;
+  }
+  const noPrazo = entregues.filter(e => {
+    const eta = new Date(e.eta);
+    const real = new Date(e.criadoEm);
+    return real <= eta;
+  }).length;
+  return (noPrazo / entregues.length) * 100;
+}
+
+function calcularLeadTimeMedio(embarques) {
+  const concluidos = embarques.filter(e => e.dataEmbarque && e.eta);
+  if (concluidos.length === 0) return 0;
+  const total = concluidos.reduce((s, e) => s + diffDias(e.dataEmbarque, e.eta), 0);
+  return Math.round(total / concluidos.length);
+}
+
+function atualizarDashboard() {
+  const embarques = carregarEmbarques();
+
+  // KPIs
+  const otif = calcularOTIF(embarques);
+  const leadTime = calcularLeadTimeMedio(embarques);
+  const custoTotal = embarques.reduce((s, e) => s + (e.custoTotal || 0), 0);
+  const ativos = embarques.filter(e => ['Em trânsito', 'Na alfândega', 'Despachado', 'Em produção'].includes(e.status)).length;
+  const atrasados = embarques.filter(e => e.status === 'Atrasado').length;
+  const teusTotal = embarques.reduce((s, e) => s + (e.teus || 0), 0);
+
+  document.getElementById('kpiOtif').textContent = otif.toFixed(1) + '%';
+  document.getElementById('barOtif').style.width = Math.min(otif, 100) + '%';
+  document.getElementById('kpiLeadTime').textContent = leadTime + ' dias';
+  document.getElementById('kpiCusto').textContent = formatarUSD(custoTotal);
+  document.getElementById('kpiAtivos').textContent = ativos;
+  document.getElementById('kpiAtrasados').textContent = atrasados;
+  document.getElementById('kpiTeus').textContent = teusTotal.toFixed(1);
+
+  renderizarGraficos(embarques);
+  renderizarTabelaRecentes(embarques);
+}
+
+function renderizarGraficos(embarques) {
+  Object.values(charts).forEach(c => c && c.destroy());
+  charts = {};
+
+  // 1. Evolução por mês
+  const meses = {};
+  const hoje = new Date();
+  for (let i = 5; i >= 0; i--) {
+    const d = new Date(hoje.getFullYear(), hoje.getMonth() - i, 1);
+    const key = d.toLocaleDateString('pt-BR', { month: 'short', year: '2-digit' });
+    meses[key] = 0;
+  }
+  embarques.forEach(e => {
+    if (!e.dataEmbarque) return;
+    const d = new Date(e.dataEmbarque + 'T00:00:00');
+    const key = d.toLocaleDateString('pt-BR', { month: 'short', year: '2-digit' });
+    if (meses[key] !== undefined) meses[key]++;
+  });
+
+  charts.evolucao = new Chart(document.getElementById('chartEvolucao'), {
+    type: 'line',
+    data: {
+      labels: Object.keys(meses),
+      datasets: [{
+        label: 'Embarques',
+        data: Object.values(meses),
+        borderColor: '#1e40af',
+        backgroundColor: 'rgba(30, 64, 175, 0.1)',
+        fill: true,
+        tension: 0.4,
+        borderWidth: 2.5,
+        pointRadius: 4,
+        pointBackgroundColor: '#1e40af'
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { beginAtZero: true, ticks: { stepSize: 1 } }
+      }
+    }
+  });
+
+  // 2. Modal de transporte
+  const modais = {};
+  embarques.forEach(e => {
+    modais[e.modal] = (modais[e.modal] || 0) + 1;
+  });
+
+  charts.modal = new Chart(document.getElementById('chartModal'), {
+    type: 'doughnut',
+    data: {
+      labels: Object.keys(modais).length ? Object.keys(modais) : ['Sem dados'],
+      datasets: [{
+        data: Object.keys(modais).length ? Object.values(modais) : [1],
+        backgroundColor: ['#1e40af', '#be185d', '#d97706', '#059669', '#7c3aed'],
+        borderWidth: 2,
+        borderColor: '#fff'
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } }
+      }
+    }
+  });
+
+  // 3. Top rotas
+  const rotas = {};
+  embarques.forEach(e => {
+    const rota = `${e.fornecedorFlag || '🏭'} ${e.origemPais} → ${e.destinoPais}`;
+    rotas[rota] = (rotas[rota] || 0) + 1;
+  });
+  const topRotas = Object.entries(rotas).sort((a, b) => b[1] - a[1]).slice(0, 6);
+
+  charts.rotas = new Chart(document.getElementById('chartRotas'), {
+    type: 'bar',
+    data: {
+      labels: topRotas.length ? topRotas.map(r => r[0]) : ['Sem dados'],
+      datasets: [{
+        label: 'Embarques',
+        data: topRotas.length ? topRotas.map(r => r[1]) : [0],
+        backgroundColor: '#3b82f6',
+        borderRadius: 4
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { beginAtZero: true, ticks: { stepSize: 1 } }
+      }
+    }
+  });
+
+  // 4. Status
+  const statusCount = {
+    'Em produção': 0,
+    'Despachado': 0,
+    'Em trânsito': 0,
+    'Na alfândega': 0,
+    'Entregue': 0,
+    'Atrasado': 0
+  };
+  embarques.forEach(e => {
+    if (statusCount[e.status] !== undefined) statusCount[e.status]++;
+  });
+
+  charts.status = new Chart(document.getElementById('chartStatus'), {
+    type: 'bar',
+    data: {
+      labels: Object.keys(statusCount),
+      datasets: [{
+        label: 'Embarques',
+        data: Object.values(statusCount),
+        backgroundColor: ['#7c3aed', '#0e7490', '#3b82f6', '#d97706', '#059669', '#dc2626'],
+        borderRadius: 4
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { beginAtZero: true, ticks: { stepSize: 1 } }
+      }
+    }
+  });
+}
+
+function renderizarTabelaRecentes(embarques) {
+  const tbody = document.getElementById('tabelaRecentes');
+  if (embarques.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="7" class="empty-state">
+      <div class="empty-state-icon">📦</div>
+      Nenhum embarque registrado. Clique em "Carregar Dados Demo" para começar.
+    </td></tr>`;
+    return;
+  }
+  const ultimos = embarques.slice(0, 6);
+  tbody.innerHTML = ultimos.map(e => `
+    <tr>
+      <td><strong style="font-family: 'Courier New', monospace; color: var(--azul-corporativo);">${e.bl}</strong></td>
+      <td>${e.fornecedorFlag} ${e.fornecedor}</td>
+      <td>${e.origemNome} → ${e.destinoNome}</td>
+      <td><span class="modal-tag ${classeModal(e.modal)}">${iconeModal(e.modal)} ${e.modal}</span></td>
+      <td>${formatarData(e.eta)}</td>
+      <td><span class="badge ${classeStatus(e.status)}"><span class="badge-dot"></span>${e.status}</span></td>
+      <td><strong>${formatarUSD(e.custoTotal)}</strong></td>
+    </tr>
+  `).join('');
+}
+
+/* =========================================================
+   OPERAÇÕES ATIVAS
+   ========================================================= */
+
+let filtroAtual = 'todos';
+
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('.filter-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      filtroAtual = chip.dataset.filter;
+      renderizarOperacoes();
+    });
+  });
+});
+
+function renderizarOperacoes() {
+  let embarques = carregarEmbarques();
+  if (filtroAtual !== 'todos') {
+    embarques = embarques.filter(e => e.status === filtroAtual);
+  }
+
+  const tbody = document.getElementById('tabelaOperacoes');
+  if (embarques.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="11" class="empty-state">
+      <div class="empty-state-icon">🔍</div>
+      Nenhum embarque encontrado${filtroAtual !== 'todos' ? ' com este filtro' : ''}.
+    </td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = embarques.map(e => `
+    <tr>
+      <td><strong style="font-family: 'Courier New', monospace; color: var(--azul-corporativo); font-size: 12px;">${e.bl}</strong></td>
+      <td style="font-size: 11.5px; color: var(--cinza-medio);">${e.po}</td>
+      <td>${e.fornecedorFlag} <strong>${e.fornecedor}</strong><br><span class="sub" style="font-size: 11px; color: var(--cinza-medio);">${e.fornecedorPais}</span></td>
+      <td style="font-size: 12px;">${e.origemNome}<br>→ ${e.destinoNome}</td>
+      <td><span class="modal-tag ${classeModal(e.modal)}">${iconeModal(e.modal)} ${e.modal}</span></td>
+      <td><span class="incoterm">${e.incoterm}</span></td>
+      <td style="font-size: 12px;">${formatarData(e.dataEmbarque)}</td>
+      <td style="font-size: 12px;"><strong>${formatarData(e.eta)}</strong></td>
+      <td><span class="badge ${classeStatus(e.status)}"><span class="badge-dot"></span>${e.status}</span></td>
+      <td><strong>${formatarUSD(e.custoTotal)}</strong></td>
+      <td><button class="btn btn-danger" onclick="excluirEmbarque('${e.id}')">🗑️</button></td>
+    </tr>
+  `).join('');
+}
+
+function excluirEmbarque(id) {
+  if (confirm('Deseja realmente excluir este embarque?')) {
+    removerEmbarque(id);
+    mostrarToast('🗑️ Embarque removido');
+    renderizarOperacoes();
+    atualizarDashboard();
+  }
+}
+
+/* =========================================================
+   FORNECEDORES GLOBAIS
+   ========================================================= */
+
+function renderizarFornecedores() {
+  const embarques = carregarEmbarques();
+  const grid = document.getElementById('gridFornecedores');
+
+  // Agrupa por país
+  const porPais = {};
+  FORNECEDORES.forEach(f => {
+    if (!porPais[f.pais]) porPais[f.pais] = [];
+    porPais[f.pais].push(f);
+  });
+
+  grid.innerHTML = Object.entries(porPais).map(([pais, fornecedores]) => {
+    const totalEmbarques = embarques.filter(e => e.fornecedorPais === pais).length;
+    const volume = embarques.filter(e => e.fornecedorPais === pais).reduce((s, e) => s + (e.custoTotal || 0), 0);
+
+    return `
+      <div class="cadastro-card">
+        <h4>${fornecedores[0].flag} ${pais} <span style="float: right; font-size: 11px; color: var(--cinza-medio);">${fornecedores.length} suppliers</span></h4>
+        <ul class="cadastro-list">
+          ${fornecedores.map(f => `
+            <li>
+              <div>
+                <strong>${f.nome}</strong>
+                <div class="sub">${f.segmento} • ${f.cidade}</div>
+              </div>
+            </li>
+          `).join('')}
+        </ul>
+        <div style="margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--cinza-claro); display: flex; justify-content: space-between; font-size: 12px;">
+          <span><strong>${totalEmbarques}</strong> embarques</span>
+          <span style="color: var(--azul-corporativo); font-weight: 700;">${formatarUSD(volume)}</span>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+/* =========================================================
+   ROTAS & INFRAESTRUTURA
+   ========================================================= */
+
+function renderizarRotas() {
+  document.getElementById('listaPortos').innerHTML = PORTOS.map(p => `
+    <li>
+      <div>
+        <span class="flag">${p.flag}</span>
+        <strong>${p.nome}</strong>
+        <div class="sub">${p.codigo} • ${p.pais}</div>
+      </div>
+      <span style="font-size: 11px; color: var(--cinza-medio);">🚢</span>
+    </li>
+  `).join('');
+
+  document.getElementById('listaAeroportos').innerHTML = AEROPORTOS.map(a => `
+    <li>
+      <div>
+        <span class="flag">${a.flag}</span>
+        <strong>${a.nome}</strong>
+        <div class="sub">${a.codigo} • ${a.pais}</div>
+      </div>
+      <span style="font-size: 11px; color: var(--cinza-medio);">✈️</span>
+    </li>
+  `).join('');
+
+  document.getElementById('listaCDs').innerHTML = CENTROS_DISTRIBUICAO.map(cd => `
+    <li>
+      <div>
+        <strong>🏭 ${cd.nome}</strong>
+        <div class="sub">${cd.estado} • ${cd.area}</div>
+      </div>
+    </li>
+  `).join('');
+}
+
+/* =========================================================
+   DADOS DEMO - Popula sistema com operações realistas
+   ========================================================= */
+
+function carregarDadosDemo() {
+  if (carregarEmbarques().length > 0) {
+    if (!confirm('Já existem embarques cadastrados. Deseja adicionar dados demo?')) return;
+  }
+
+  const hoje = new Date();
+  const demo = [];
+
+  // Gera embarques variados dos últimos 6 meses
+  const combos = [
+    { forn: 0, orig: 'CNSHA', dest: 'BRSSZ', modal: 'Marítimo', incoterm: 'FOB', produto: 'Componentes eletrônicos', container: "40' HC" },
+    { forn: 1, orig: 'KRPUS', dest: 'BRSSZ', modal: 'Marítimo', incoterm: 'CIF', produto: 'Baterias de íon-lítio', container: "20' RF" },
+    { forn: 2, orig: 'DEHAM', dest: 'BRSSZ', modal: 'Marítimo', incoterm: 'CIF', produto: 'Produtos químicos especiais', container: "40' DV" },
+    { forn: 5, orig: 'PVG', dest: 'GRU', modal: 'Aéreo', incoterm: 'CIP', produto: 'Semicondutores (wafer)', container: 'N/A' },
+    { forn: 3, orig: 'FRA', dest: 'VCP', modal: 'Aéreo', incoterm: 'CIP', produto: 'Sistemas de automação', container: 'N/A' },
+    { forn: 6, orig: 'JPYOK', dest: 'BRSSZ', modal: 'Marítimo', incoterm: 'FOB', produto: 'Autopeças Toyota', container: "40' DV" },
+    { forn: 7, orig: 'NLRTM', dest: 'BRSSZ', modal: 'Marítimo', incoterm: 'CIF', produto: 'Ingredientes alimentícios', container: "20' DV" },
+    { forn: 8, orig: 'USSAV', dest: 'BRSUA', modal: 'Marítimo', incoterm: 'CFR', produto: 'Grãos (soja/milho)', container: "40' HC" },
+    { forn: 9, orig: 'DEHAM', dest: 'BRRIO', modal: 'Marítimo', incoterm: 'FOB', produto: 'Aços especiais', container: "20' DV" },
+    { forn: 10, orig: 'KRPUS', dest: 'BRSSZ', modal: 'Marítimo', incoterm: 'CIF', produto: 'Polímeros avançados', container: "40' DV" },
+    { forn: 11, orig: 'MIA', dest: 'GRU', modal: 'Aéreo', incoterm: 'CIP', produto: 'Sensores industriais', container: 'N/A' },
+    { forn: 0, orig: 'CNSZX', dest: 'BRMAO', modal: 'Multimodal', incoterm: 'DAP', produto: 'Smartphones (ZFM)', container: "40' HC" }
+  ];
+
+  const statusOptions = ['Em trânsito', 'Na alfândega', 'Entregue', 'Despachado', 'Entregue', 'Entregue', 'Atrasado'];
+
+  combos.forEach((c, i) => {
+    const forn = FORNECEDORES[c.forn];
+    const origem = [...PORTOS, ...AEROPORTOS].find(l => l.codigo === c.orig);
+    const destino = [...PORTOS, ...AEROPORTOS].find(l => l.codigo === c.dest);
+
+    const diasAtras = Math.floor(Math.random() * 180);
+    const dataEmb = new Date(hoje);
+    dataEmb.setDate(dataEmb.getDate() - diasAtras);
+
+    const leadTimeBase = LEAD_TIMES[c.modal]?.[forn.pais] || LEAD_TIMES[c.modal]?.default || 30;
+    const leadTimeVar = leadTimeBase + Math.floor(Math.random() * 10) - 3;
+    const eta = new Date(dataEmb);
+    eta.setDate(eta.getDate() + leadTimeVar);
+
+    const status = i < 3 ? 'Em trânsito' : (i < 5 ? 'Na alfândega' : (i < 9 ? 'Entregue' : (i === 9 ? 'Atrasado' : 'Despachado')));
+
+    const valorMerc = 50000 + Math.random() * 450000;
+    const frete = c.modal === 'Aéreo' ? valorMerc * 0.15 : valorMerc * 0.05;
+    const seguro = valorMerc * 0.003;
+    const taxas = 800 + Math.random() * 2000;
+
+    demo.push({
+      id: gerarId() + i,
+      criadoEm: dataEmb.toISOString(),
+      bl: (c.modal === 'Aéreo' ? 'AWB' : 'BL') + (1000000 + Math.floor(Math.random() * 9000000)),
+      po: 'PO-2026-' + String(800 + i).padStart(4, '0'),
+      incoterm: c.incoterm,
+      fornecedor: forn.nome,
+      fornecedorPais: forn.pais,
+      fornecedorFlag: forn.flag,
+      origem: c.orig,
+      origemNome: origem.nome,
+      origemPais: origem.pais,
+      destino: c.dest,
+      destinoNome: destino.nome,
+      destinoPais: destino.pais,
+      cd: 'CD São Paulo',
+      modal: c.modal,
+      container: c.container,
+      teus: c.container.includes('40') ? 2 : (c.container.includes('20') ? 1 : 0),
+      peso: Math.round(5000 + Math.random() * 20000),
+      cubagem: Math.round(10 + Math.random() * 60),
+      produto: c.produto,
+      dataEmbarque: dataEmb.toISOString().split('T')[0],
+      eta: eta.toISOString().split('T')[0],
+      status: status,
+      valorMercadoria: Math.round(valorMerc),
+      frete: Math.round(frete),
+      seguro: Math.round(seguro),
+      taxas: Math.round(taxas),
+      custoTotal: Math.round(valorMerc + frete + seguro + taxas),
+      carrier: ['Maersk', 'MSC', 'CMA CGM', 'Hapag-Lloyd', 'LATAM Cargo', 'Emirates SkyCargo', 'COSCO'][Math.floor(Math.random() * 7)]
+    });
+  });
+
+  // Salva todos
+  const existentes = carregarEmbarques();
+  salvarEmbarques([...demo, ...existentes]);
+
+  mostrarToast(`📥 ${demo.length} operações demo carregadas`);
+  atualizarDashboard();
+  renderizarOperacoes();
+}
+
+function resetarDados() {
+  if (confirm('Isso apagará TODOS os embarques. Continuar?')) {
+    localStorage.removeItem(STORAGE_KEY);
+    mostrarToast('🔄 Dados restaurados');
+    atualizarDashboard();
+    renderizarOperacoes();
+  }
+}
+
+/* =========================================================
+   INICIALIZAÇÃO
+   ========================================================= */
+
+document.addEventListener('DOMContentLoaded', () => {
+  popularSelects();
+  atualizarDashboard();
+  atualizarCustos();
+});
+</script>
+
+</body>
+</html>
